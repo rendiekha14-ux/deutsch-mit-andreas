@@ -1,0 +1,69 @@
+{
+  "app": "Deutsch mit Andreas",
+  "schemaVersion": 2,
+  "vocabPacks": {
+    "B1": [
+      {
+        "id": "b1-col-01",
+        "category": "Verb + Präposition",
+        "de": "sich interessieren für (+ Akk.)",
+        "artikel": "",
+        "plural": "",
+        "id_meaning": "tertarik pada",
+        "example_de": "Ich interessiere mich sehr für nachhaltige Landwirtschaft.",
+        "example_id": "Saya sangat tertarik pada pertanian berkelanjutan.",
+        "note": "Akkusativ"
+      },
+      {
+        "id": "b1-col-02",
+        "category": "Verb + Präposition",
+        "de": "teilnehmen an (+ Dat.)",
+        "artikel": "",
+        "plural": "",
+        "id_meaning": "mengikuti",
+        "example_de": "Morgen nehme ich an einem Online-Seminar teil.",
+        "example_id": "Besok saya mengikuti seminar daring.",
+        "note": "Trennbar"
+      }
+    ],
+    "B2": [
+      {
+        "id": "b2-col-01",
+        "category": "Funktionsverbgefüge",
+        "de": "in Anspruch nehmen",
+        "artikel": "",
+        "plural": "",
+        "id_meaning": "memanfaatkan",
+        "example_de": "Viele Kundinnen nehmen die Beratung gern in Anspruch.",
+        "example_id": "Banyak pelanggan senang memanfaatkan konsultasi.",
+        "note": "Resmi"
+      }
+    ],
+    "C1": [
+      {
+        "id": "c1-col-01",
+        "category": "Nominalstil",
+        "de": "die Maßnahme ergreifen",
+        "artikel": "die",
+        "plural": "Maßnahmen",
+        "id_meaning": "mengambil kebijakan",
+        "example_de": "Die Behörde ergriff umgehend präventive Maßnahmen.",
+        "example_id": "Otoritas segera mengambil langkah pencegahan.",
+        "note": "Administrasi"
+      }
+    ],
+    "C2": [
+      {
+        "id": "c2-col-01",
+        "category": "Idiomatik",
+        "de": "den Nagel auf den Kopf treffen",
+        "artikel": "",
+        "plural": "",
+        "id_meaning": "tepat sasaran",
+        "example_de": "Mit dieser Analyse treffen Sie den Nagel auf den Kopf.",
+        "example_id": "Analisis Anda tepat mengenai inti persoalan.",
+        "note": "Idioma"
+      }
+    ]
+  }
+}

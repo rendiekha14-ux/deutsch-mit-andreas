@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#111827" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon-192.svg" type="image/svg+xml" />
+  <title>Deutsch mit Andreas</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #111827;
+      --panel-2: #172033;
+      --border: #2a3752;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #38bdf8;
+      --accent-2: #fbbf24;
+      --ok: #34d399;
+      --err: #fb7185;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      overflow-x: hidden;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: rgba(17, 24, 39, 0.96);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .flag {
+      width: 34px; height: 22px; border-radius: 4px; overflow: hidden;
+      display: flex; flex-direction: column; border: 1px solid rgba(255,255,255,.2);
+      flex: 0 0 auto;
+    }
+    .flag span { flex: 1; }
+    .f-b { background: #111111; }
+    .f-r { background: #dd0000; }
+    .f-g { background: #ffce00; }
+    .brand h1 { margin: 0; font-size: 1.05rem; }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    select, button, input, textarea {
+      font: inherit;
+      color: var(--text);
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+    }
+    button { cursor: pointer; }
+    button.primary { background: #0284c7; border-color: #0ea5e9; font-weight: 600; }
+    .container { max-width: 1060px; margin: 0 auto; padding: 16px; }
+    .tabs {
+      display: flex; flex-wrap: wrap; gap: 6px;
+      margin-bottom: 14px;
+    }
+    .tab-btn.active { background: var(--accent); color: #061326; border-color: var(--accent); font-weight: 700; }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: .75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56,189,248,.15);
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .de-word { font-size: 1.05rem; font-weight: 700; margin: 4px 0; }
+    .muted { color: var(--muted); font-size: .92rem; line-height: 1.5; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+    .umlaut-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .status-ok { color: var(--ok); }
+    .status-err { color: var(--err); }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,.72);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 720px; max-height: 90vh; overflow: auto;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px;
+    }
+    textarea { width: 100%; min-height: 210px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .85rem; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="flag" aria-label="Bendera Jerman">
+        <span class="f-b"></span><span class="f-r"></span><span class="f-g"></span>
+      </div>
+      <div>
+        <h1>Deutsch mit Andreas</h1>
+        <div class="muted" id="pwaState" style="font-size:.78rem;">Mode web siap</div>
+      </div>
+    </div>
+    <div class="controls">
+      <select id="levelSelect" aria-label="Level CEFR"></select>
+      <select id="voicePresetSelect" aria-label="Preset Suara Cewek de-DE">
+        <option value="female-natural">Suara Cewek de-DE (Natural)</option>
+        <option value="female-clear">Suara Cewek de-DE (Jelas / Pelan)</option>
+        <option value="female-expressive">Suara Cewek de-DE (Ekspresif)</option>
+      </select>
+      <button id="openJsonBtn" type="button">JSON / Backup</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="tabs" id="tabsBar">
+      <button class="tab-btn active" data-tab="vocab">Kosakata & Kolokasi</button>
+      <button class="tab-btn" data-tab="lesson">Materi</button>
+      <button class="tab-btn" data-tab="listen">Mendengarkan</button>
+      <button class="tab-btn" data-tab="speak">Berbicara</button>
+      <button class="tab-btn" data-tab="write">Schreiben</button>
+      <button class="tab-btn" data-tab="test">Sprachtest (50)</button>
+    </nav>
+
+    <section class="panel" id="tabContent"></section>
+  </main>
+
+  <div class="modal-backdrop" id="jsonModal" role="dialog" aria-modal="true" aria-labelledby="jsonTitle">
+    <div class="modal">
+      <div class="row" style="margin-top:0;">
+        <h2 id="jsonTitle" style="margin:0;font-size:1.1rem;">Ekspor / Impor JSON & Rollback</h2>
+        <button id="closeJsonBtn" type="button">Tutup</button>
+      </div>
+      <p class="muted">Impor berkas <code>deutsch-mit-andreas-pack-b1-c2.json</code> atau cadangan state. Jika skema tidak valid, sistem otomatis melakukan rollback.</p>
+      <div class="row">
+        <input type="file" id="jsonFileInput" accept=".json,application/json" />
+        <button id="exportJsonBtn" type="button">Ekspor JSON</button>
+        <button id="applyJsonBtn" class="primary" type="button">Terapkan JSON</button>
+      </div>
+      <div style="margin-top:10px;">
+        <textarea id="jsonTextarea" spellcheck="false"></textarea>
+      </div>
+      <div id="jsonFeedback" class="muted" style="margin-top:8px;"></div>
+    </div>
+  </div>
+
+  <script>
+    const LEVELS = ["Pre-A1", "A1", "A2", "B1", "B2", "C1", "C2"];
+    const STORAGE_KEY = "deutsch_mit_andreas_state_v2";
+
+    const BASE_VOCAB = {
+      "Pre-A1": [
+        { id: "pre-1", category: "Gruß", de: "Guten Tag", artikel: "", plural: "", id_meaning: "Selamat siang", example_de: "Guten Tag, Herr Andreas.", example_id: "Selamat siang, Pak Andreas.", note: "Sapaan sopan umum." },
+        { id: "pre-2", category: "Alphabet", de: "das Übung", artikel: "die", plural: "Übungen", id_meaning: "latihan", example_de: "Die Übung ist kurz.", example_id: "Latihannya singkat.", note: "Umlaut ü dibaca membulat." }
+      ],
+      "A1": [
+        { id: "a1-1", category: "Verb + Akk.", de: "kaufen", artikel: "", plural: "", id_meaning: "membeli", example_de: "Ich kaufe Brot und Milch.", example_id: "Saya membeli roti dan susu.", note: "Objek langsung memakai Akkusativ." },
+        { id: "a1-2", category: "Wohnen", de: "die Wohnung", artikel: "die", plural: "Wohnungen", id_meaning: "apartemen / hunian", example_de: "Die Wohnung hat zwei Zimmer.", example_id: "Apartemen itu punya dua kamar.", note: "Jamak: -en." }
+      ],
+      "A2": [
+        { id: "a2-1", category: "Nebensatz", de: "weil", artikel: "", plural: "", id_meaning: "karena", example_de: "Ich lerne Deutsch, weil ich in Deutschland arbeite.", example_id: "Saya belajar bahasa Jerman karena saya bekerja di Jerman.", note: "Kata kerja pindah ke akhir kalimat." }
+      ],
+      "B1": [
+        { id: "b1-1", category: "Verb + Präposition", de: "sich interessieren für (+ Akk.)", artikel: "", plural: "", id_meaning: "tertarik pada", example_de: "Ich interessiere mich für Gartenbau.", example_id: "Saya tertarik pada hortikultura.", note: "Tanya: Wofür...?" }
+      ],
+      "B2": [
+        { id: "b2-1", category: "Funktionsverbgefüge", de: "zur Verfügung stellen", artikel: "", plural: "", id_meaning: "menyediakan", example_de: "Das Team stellt die Daten zur Verfügung.", example_id: "Tim menyediakan data tersebut.", note: "Gaya resmi." }
+      ],
+      "C1": [
+        { id: "c1-1", category: "Nominalstil", de: "die Maßnahme ergreifen", artikel: "die", plural: "Maßnahmen", id_meaning: "mengambil kebijakan", example_de: "Die Behörde ergriff Maßnahmen.", example_id: "Otoritas mengambil tindakan.", note: "Bahasa laporan resmi." }
+      ],
+      "C2": [
+        { id: "c2-1", category: "Idiomatik", de: "den Nagel auf den Kopf treffen", artikel: "", plural: "", id_meaning: "tepat sasaran", example_de: "Sie treffen den Nagel auf den Kopf.", example_id: "Anda tepat mengenai inti masalah.", note: "Idioma pujian." }
+      ]
+    };
+
+    const LESSONS = {
+      "Pre-A1": "Guru Andreas: Mulai dari bunyi vokal panjang/pendek dan Umlaut (ä, ö, ü). Latih pelafalan perlahan sebelum menghafal daftar panjang.",
+      "A1": "Guru Andreas: Kuasai posisi kata kerja (Verb Position 2) pada kalimat berita, lalu pahami artikel der/die/das sejak awal.",
+      "A2": "Guru Andreas: Hubungkan gagasan dengan weil, dass, dan wenn, serta bedakan Dativ vs. Akkusativ pada Wechselpräpositionen.",
+      "B1": "Guru Andreas: Bangun kebiasaan mencatat Verb + Präposition beserta kasusnya, dan gunakan Konjunktiv II untuk permintaan sopan.",
+      "B2": "Guru Andreas: Pelajari Funktionsverbgefüge, Partizipialattribute, dan nuansa partikel modal dalam diskusi kerja atau studi.",
+      "C1": "Guru Andreas: Latih alih gaya Nominalstil ↔ Verbalstil serta ketepatan kolokasi dalam teks argumentatif.",
+      "C2": "Guru Andreas: Fokus pada presisi register, ironi, idiomatik, dan ketepatan kolokasi lintas konteks."
+    };
+
+    function createDefaultState() {
+      return {
+        schemaVersion: 2,
+        level: "A1",
+        tab: "vocab",
+        voicePreset: "female-natural",
+        writeText: "",
+        testAnswers: {},
+        vocabPacks: JSON.parse(JSON.stringify(BASE_VOCAB))
+      };
+    }
+
+    let state = loadState();
+    let lastGoodSnapshot = JSON.stringify(state);
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object" || !parsed.vocabPacks) return createDefaultState();
+        return Object.assign(createDefaultState(), parsed);
+      } catch {
+        return createDefaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      lastGoodSnapshot = JSON.stringify(state);
+    }
+
+    function speakGermanFemale(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "de-DE";
+      const voices = window.speechSynthesis.getVoices().filter(v => (v.lang || "").toLowerCase().startsWith("de"));
+      const female = voices.find(v => /anna|marlene|vicki|katja|Helena|female|frau|siri/i.test(v.name)) || voices[0];
+      if (female) utter.voice = female;
+      if (state.voicePreset === "female-clear") { utter.rate = 0.85; utter.pitch = 1.08; }
+      else if (state.voicePreset === "female-expressive") { utter.rate = 1.02; utter.pitch = 1.15; }
+      else { utter.rate = 0.95; utter.pitch = 1.1; }
+      window.speechSynthesis.speak(utter);
+    }
+
+    function getVocabForLevel(lvl) {
+      const base = BASE_VOCAB[lvl] || [];
+      const extra = (state.vocabPacks && state.vocabPacks[lvl]) || [];
+      const map = new Map();
+      [...base, ...extra].forEach((item, idx) => {
+        map.set(item.id || `${lvl}-${idx}`, item);
+      });
+      return Array.from(map.values());
+    }
+
+    function renderSelectors() {
+      const sel = document.getElementById("levelSelect");
+      sel.innerHTML = LEVELS.map(l => `<option value="${l}" ${l === state.level ? "selected" : ""}>${l}</option>`).join("");
+      document.getElementById("voicePresetSelect").value = state.voicePreset || "female-natural";
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === state.tab);
+      });
+    }
+
+    function renderTab() {
+      renderSelectors();
+      const box = document.getElementById("tabContent");
+      const items = getVocabForLevel(state.level);
+
+      if (state.tab === "vocab") {
+        box.innerHTML = `
+          <div class="row" style="margin-top:0;margin-bottom:12px;">
+            <h2 style="margin:0;font-size:1.1rem;">Kosakata & Kolokasi — ${state.level} (${items.length} entri)</h2>
+          </div>
+          <div class="grid">
+            ${items.map(it => `
+              <article class="card">
+                <span class="badge">${it.category || state.level}</span>
+                <div class="de-word">${it.artikel ? it.artikel + " " : ""}${it.de}</div>
+                <div class="muted"><strong>Arti:</strong> ${it.id_meaning || "-"}</div>
+                ${it.plural ? `<div class="muted"><strong>Jamak:</strong> ${it.plural}</div>` : ""}
+                <div class="muted" style="margin-top:6px;"><em>${it.example_de || ""}</em></div>
+                <div class="muted">${it.example_id || ""}</div>
+                <div class="row">
+                  <button type="button" onclick="speakGermanFemale(${JSON.stringify(it.example_de || it.de)})">Dengar de-DE</button>
+                </div>
+              </article>
+            `).join("")}
+          </div>
+        `;
+        return;
+      }
+
+      if (state.tab === "lesson") {
+        box.innerHTML = `
+          <h2 style="margin-top:0;">Materi ${state.level}</h2>
+          <p class="muted">${LESSONS[state.level] || ""}</p>
+        `;
+        return;
+      }
+
+      if (state.tab === "listen") {
+        const sample = items[0] || { de: "Guten Tag", example_de: "Guten Tag, wie geht es Ihnen?", example_id: "Selamat siang, apa kabar?" };
+        box.innerHTML = `
+          <h2 style="margin-top:0;">Mendengarkan (Spreche) — ${state.level}</h2>
+          <p class="muted"><strong>Dialog:</strong> ${sample.example_de}</p>
+          <p class="muted"><strong>Arti:</strong> ${sample.example_id}</p>
+          <button class="primary" type="button" onclick="speakGermanFemale(${JSON.stringify(sample.example_de)})">Putar Suara Cewek de-DE</button>
+        `;
+        return;
+      }
+
+      if (state.tab === "speak") {
+        box.innerHTML = `
+          <h2 style="margin-top:0;">Berbicara — ${state.level}</h2>
+          ${items.map(it => `
+            <div class="card" style="margin-bottom:10px;">
+              <div class="de-word">${it.example_de || it.de}</div>
+              <div class="muted">Arti: ${it.example_id || it.id_meaning}</div>
+              <div class="row"><button type="button" onclick="speakGermanFemale(${JSON.stringify(it.example_de || it.de)})">Contoh Audio</button></div>
+            </div>
+          `).join("")}
+        `;
+        return;
+      }
+
+      if (state.tab === "write") {
+        const umlauts = ["ä", "ö", "ü", "Ä", "Ö", "Ü", "ß"];
+        box.innerHTML = `
+          <h2 style="margin-top:0;">Schreiben — ${state.level}</h2>
+          <div class="umlaut-bar">
+            ${umlauts.map(ch => `<button type="button" data-u="${ch}">${ch}</button>`).join("")}
+          </div>
+          <textarea id="writeArea" placeholder="Tulis kalimat bahasa Jerman di sini...">${state.writeText || ""}</textarea>
+        `;
+        box.querySelectorAll("[data-u]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const ta = document.getElementById("writeArea");
+            ta.value += btn.dataset.u;
+            state.writeText = ta.value;
+            saveState();
+          });
+        });
+        document.getElementById("writeArea").addEventListener("input", (e) => {
+          state.writeText = e.target.value;
+          saveState();
+        });
+        return;
+      }
+
+      if (state.tab === "test") {
+        const questions = Array.from({ length: 50 }, (_, i) => {
+          const item = items[i % items.length];
+          return {
+            idx: i + 1,
+            q: `Soal ${i + 1}: Apa arti dari "${item.de}"?`,
+            ans: item.id_meaning || "Ungkapan Jerman"
+          };
+        });
+        box.innerHTML = `
+          <h2 style="margin-top:0;">Sprachtest (50 Soal) — ${state.level}</h2>
+          ${questions.map(q => {
+            const picked = state.testAnswers[q.idx] || "";
+            return `
+              <div class="card" style="margin-bottom:8px;">
+                <div><strong>${q.q}</strong></div>
+                <div class="row">
+                  <input type="text" data-q="${q.idx}" value="${picked}" placeholder="Ketik jawaban..." style="flex:1;min-width:200px;" />
+                  <span class="muted">Kunci: ${q.ans}</span>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        `;
+        box.querySelectorAll("input[data-q]").forEach(inp => {
+          inp.addEventListener("input", (e) => {
+            state.testAnswers[e.target.dataset.q] = e.target.value;
+            saveState();
+          });
+        });
+      }
+    }
+
+    function validateAndImportJson(rawText) {
+      const feedback = document.getElementById("jsonFeedback");
+      try {
+        const parsed = JSON.parse(rawText);
+        if (!parsed || typeof parsed !== "object") throw new Error("Format JSON harus berupa objek.");
+        if (parsed.vocabPacks && typeof parsed.vocabPacks === "object") {
+          for (const [lvl, list] of Object.entries(parsed.vocabPacks)) {
+            if (!LEVELS.includes(lvl) || !Array.isArray(list)) {
+              throw new Error(`Struktur vocabPacks pada level ${lvl} tidak valid.`);
+            }
+            state.vocabPacks[lvl] = list;
+          }
+          saveState();
+          feedback.className = "status-ok";
+          feedback.textContent = "Paket kosakata berhasil diimpor dan disimpan.";
+          renderTab();
+          return;
+        }
+        throw new Error("Properti vocabPacks tidak ditemukan.");
+      } catch (err) {
+        try {
+          state = JSON.parse(lastGoodSnapshot);
+          localStorage.setItem(STORAGE_KEY, lastGoodSnapshot);
+        } catch {}
+        feedback.className = "status-err";
+        feedback.textContent = "Gagal impor (rollback otomatis): " + err.message;
+      }
+    }
+
+    document.getElementById("levelSelect").addEventListener("change", (e) => {
+      state.level = e.target.value;
+      saveState();
+      renderTab();
+    });
+    document.getElementById("voicePresetSelect").addEventListener("change", (e) => {
+      state.voicePreset = e.target.value;
+      saveState();
+    });
+    document.getElementById("tabsBar").addEventListener("click", (e) => {
+      const btn = e.target.closest(".tab-btn");
+      if (!btn) return;
+      state.tab = btn.dataset.tab;
+      saveState();
+      renderTab();
+    });
+
+    const modal = document.getElementById("jsonModal");
+    document.getElementById("openJsonBtn").addEventListener("click", () => {
+      document.getElementById("jsonTextarea").value = JSON.stringify({
+        app: "Deutsch mit Andreas",
+        schemaVersion: 2,
+        vocabPacks: state.vocabPacks
+      }, null, 2);
+      document.getElementById("jsonFeedback").textContent = "";
+      modal.classList.add("open");
+    });
+    document.getElementById("closeJsonBtn").addEventListener("click", () => modal.classList.remove("open"));
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([document.getElementById("jsonTextarea").value], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "deutsch-mit-andreas-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+    document.getElementById("applyJsonBtn").addEventListener("click", () => {
+      validateAndImportJson(document.getElementById("jsonTextarea").value);
+    });
+    document.getElementById("jsonFileInput").addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const text = await file.text();
+      document.getElementById("jsonTextarea").value = text;
+      validateAndImportJson(text);
+    });
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js")
+        .then(() => { document.getElementById("pwaState").textContent = "PWA aktif — siap offline"; })
+        .catch(() => { document.getElementById("pwaState").textContent = "Mode web (butuh HTTPS untuk offline)"; });
+    }
+
+    renderTab();
+  </script>
+</body>
+</html>
